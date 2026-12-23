@@ -1,0 +1,1994 @@
+<!-- Find the Impostor™ | © 2026 Usman. All Rights Reserved. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="author" content="Usman">
+<meta name="theme-color" content="#0B1120">
+<title>Find the Impostor™ — by Usman</title>
+<style>
+  :root {
+    --bg: #0B1120;
+    --surface: #1E293B;
+    --surface-hi: rgba(255, 255, 255, 0.12);
+    --surface-border: rgba(255, 255, 255, 0.08);
+    --surface-lip: #0F172A;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --violet: #6366F1;
+    --violet-lip: #4338CA;
+    --violet-hi: rgba(255, 255, 255, 0.28);
+    --emerald: #10B981;
+    --emerald-lip: #047857;
+    --coral: #EF4444;
+    --coral-lip: #B91C1C;
+    --gold: #F59E0B;
+    --gold-lip: #B45309;
+    --shadow: 0 8px 20px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
+    --modal-backdrop: rgba(4, 8, 18, 0.78);
+    --track: #1E293B;
+  }
+
+  html.light {
+    --bg: #F1F5F9;
+    --surface: #FFFFFF;
+    --surface-hi: rgba(255, 255, 255, 0.95);
+    --surface-border: rgba(15, 23, 42, 0.08);
+    --surface-lip: #CBD5E1;
+    --text: #0F172A;
+    --muted: #64748B;
+    --shadow: 0 8px 18px rgba(15, 23, 42, 0.10), 0 2px 5px rgba(15, 23, 42, 0.06);
+    --modal-backdrop: rgba(15, 23, 42, 0.52);
+    --track: #CBD5E1;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* 3D Tactile Primitives */
+  .btn3d {
+    appearance: none;
+    border: 1px solid var(--surface-border);
+    border-top: 1px solid var(--surface-hi);
+    border-bottom: 5px solid var(--surface-lip);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 16px;
+    font-family: inherit;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.18s ease, opacity 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    touch-action: manipulation;
+  }
+
+  .btn3d:active:not(:disabled) {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+  }
+
+  .btn3d:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn3d.primary {
+    background: var(--violet);
+    border-color: rgba(255, 255, 255, 0.14);
+    border-top-color: var(--violet-hi);
+    border-bottom-color: var(--violet-lip);
+    color: #FFFFFF;
+  }
+
+  .btn3d.emerald {
+    background: var(--emerald);
+    border-color: rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.32);
+    border-bottom-color: var(--emerald-lip);
+    color: #FFFFFF;
+  }
+
+  .btn3d.icon-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 13px;
+    border-bottom-width: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn3d.icon-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  .card3d {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-top: 1px solid var(--surface-hi);
+    border-bottom: 5px solid var(--surface-lip);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* HOME SCREEN */
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-top: 1px solid var(--surface-hi);
+    border-bottom: 3px solid var(--surface-lip);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--violet);
+    text-transform: uppercase;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 6px 10px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .hero-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    background: var(--violet);
+    border-top: 1px solid var(--violet-hi);
+    border-bottom: 5px solid var(--violet-lip);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-shadow: 0 3px 0 var(--surface-lip);
+  }
+
+  .hero-title .tm {
+    font-size: 0.45em;
+    vertical-align: super;
+    color: var(--violet);
+    margin-left: 1px;
+  }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .stat-box {
+    padding: 10px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-val {
+    font-size: clamp(1.25rem, 5.2vw, 1.55rem);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .mode-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+    min-height: 0;
+    padding: 6px 0;
+  }
+
+  .mode-btn {
+    padding: 18px 18px;
+    justify-content: space-between;
+    text-align: left;
+    flex: 1;
+    min-height: 66px;
+    max-height: 108px;
+  }
+
+  .mode-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mode-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn:not(.primary) .mode-icon {
+    background: rgba(99, 102, 241, 0.14);
+    color: var(--violet);
+  }
+
+  .mode-name {
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    display: block;
+    line-height: 1.15;
+  }
+
+  .mode-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.8;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .mode-pill {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.22);
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .mode-btn:not(.primary) .mode-pill {
+    background: rgba(99, 102, 241, 0.15);
+    color: var(--violet);
+  }
+
+  .mode-pill.done {
+    background: var(--emerald);
+    color: #FFFFFF;
+  }
+
+  .signature {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    opacity: 0.42;
+    padding: 4px 0 2px;
+    flex-shrink: 0;
+  }
+
+  /* PLAY SCREEN */
+  .play-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hud-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .hud-pill {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 13px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-top: 1px solid var(--surface-hi);
+    border-bottom: 4px solid var(--surface-lip);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .hud-pill.streak-hot {
+    background: var(--violet);
+    border-bottom-color: var(--violet-lip);
+    color: #FFFFFF;
+  }
+
+  .hearts {
+    display: inline-flex;
+    gap: 3px;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .heart-lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  /* Timer Bar */
+  .timer-wrap {
+    height: 7px;
+    width: 100%;
+    border-radius: 99px;
+    background: var(--track);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .timer-wrap.hidden {
+    visibility: hidden;
+    height: 3px;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: var(--violet);
+    transform-origin: left center;
+    transition: background-color 0.2s ease;
+  }
+
+  .timer-fill.warn {
+    background: var(--coral);
+  }
+
+  /* Status / Rule Banner */
+  .rule-banner {
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 15px;
+    background: var(--violet);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid var(--violet-hi);
+    border-bottom: 5px solid var(--violet-lip);
+    color: #FFFFFF;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+  }
+
+  .rule-banner.ok {
+    background: var(--emerald);
+    border-bottom-color: var(--emerald-lip);
+  }
+
+  .rule-banner.bad {
+    background: var(--coral);
+    border-bottom-color: var(--coral-lip);
+  }
+
+  .rule-banner.pop {
+    animation: bannerPop 0.26s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+
+  @keyframes bannerPop {
+    0% { transform: scale(0.95); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  /* 2x2 3D Logic Grid */
+  .grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .tile {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 12px 10px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-top: 1px solid var(--surface-hi);
+    border-bottom: 5px solid var(--surface-lip);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+    touch-action: manipulation;
+    transition: transform 0.09s ease, border-bottom-width 0.09s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.22s ease;
+  }
+
+  .tile:active:not(:disabled) {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+  }
+
+  .tile:disabled {
+    cursor: default;
+  }
+
+  .tile-flag {
+    font-size: clamp(3.1rem, 13vw, 4.6rem);
+    line-height: 1;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+    transition: transform 0.2s ease;
+  }
+
+  .tile-name {
+    font-size: clamp(0.95rem, 4vw, 1.15rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .tile-proof {
+    display: none;
+    padding: 4px 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.26);
+    color: #FFFFFF;
+    margin-top: 2px;
+    animation: badgeIn 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  @keyframes badgeIn {
+    0% { opacity: 0; transform: scale(0.75) translateY(4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .tile.hint-dim {
+    opacity: 0.26;
+    pointer-events: none;
+    transform: scale(0.97);
+  }
+
+  .tile.match {
+    background: var(--emerald);
+    border-color: rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.34);
+    border-bottom-color: var(--emerald-lip);
+    color: #FFFFFF;
+    animation: tileFlip 0.32s ease;
+  }
+
+  .tile.impostor-caught {
+    background: var(--gold);
+    border-color: rgba(255, 255, 255, 0.2);
+    border-top-color: rgba(255, 255, 255, 0.45);
+    border-bottom-color: var(--gold-lip);
+    color: #0B1120;
+    animation: tilePop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+
+  .tile.impostor-caught .tile-proof {
+    display: inline-block;
+    background: #0B1120;
+    color: #F8FAFC;
+  }
+
+  .tile.impostor-missed {
+    background: var(--coral);
+    border-color: rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.34);
+    border-bottom-color: var(--coral-lip);
+    color: #FFFFFF;
+    animation: tilePop 0.3s ease;
+  }
+
+  .tile.impostor-missed .tile-proof {
+    display: inline-block;
+    background: rgba(11, 17, 32, 0.38);
+    color: #FFFFFF;
+  }
+
+  .tile.wrong-tap {
+    animation: tileShake 0.36s ease;
+    box-shadow: 0 0 0 3px var(--coral), var(--shadow);
+  }
+
+  @keyframes tileFlip {
+    0% { transform: perspective(500px) rotateX(12deg) scale(0.96); }
+    100% { transform: perspective(500px) rotateX(0deg) scale(1); }
+  }
+
+  @keyframes tilePop {
+    0% { transform: scale(0.93); }
+    55% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes tileShake {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-7px); }
+    48% { transform: translateX(7px); }
+    74% { transform: translateX(-4px); }
+  }
+
+  /* Bottom Action Strip */
+  .action-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .action-btn {
+    height: 50px;
+    font-size: 0.92rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* MODALS */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--modal-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 50;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.18s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 18px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: modalPop 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .result-hero {
+    text-align: center;
+    padding: 6px 0 2px;
+  }
+
+  .result-score {
+    font-size: 2.75rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--violet);
+  }
+
+  .result-sub {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .emoji-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    font-size: 18px;
+    min-height: 24px;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Settings Toggles */
+  .setting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .toggle {
+    width: 52px;
+    height: 30px;
+    border-radius: 99px;
+    background: var(--surface-lip);
+    border: none;
+    padding: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .toggle.on {
+    background: var(--violet);
+  }
+
+  .toggle-knob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
+    display: block;
+  }
+
+  .toggle.on .toggle-knob {
+    transform: translateX(22px);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--emerald);
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 12px;
+    border-bottom: 3px solid var(--emerald-lip);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 90;
+    box-shadow: var(--shadow);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-height: 640px) {
+    .hero { padding: 4px 0 0; gap: 4px; }
+    .hero-badge { width: 48px; height: 48px; border-radius: 15px; }
+    .mode-btn { padding: 12px 14px; min-height: 58px; }
+    .tile { padding: 8px 6px; gap: 5px; }
+    .action-btn { height: 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SCREEN 1: HOME -->
+  <section id="homeScreen" class="screen active" aria-label="Home">
+    <div class="top-row">
+      <div class="brand-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        LOGIC GRID
+      </div>
+      <button class="btn3d icon-btn" id="homeSettingsBtn" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-badge" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.8" fill="rgba(16,185,129,0.9)" stroke="none"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.8" fill="rgba(16,185,129,0.9)" stroke="none"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.8" fill="rgba(16,185,129,0.9)" stroke="none"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.8" fill="rgba(239,68,68,0.95)" stroke="none"/>
+        </svg>
+      </div>
+      <h1 class="hero-title">FIND THE IMPOSTOR<span class="tm">™</span></h1>
+    </div>
+
+    <div class="stats-strip">
+      <div class="card3d stat-box">
+        <span class="stat-val" id="statBestStreak">0</span>
+        <span class="stat-lbl">BEST STREAK</span>
+      </div>
+      <div class="card3d stat-box">
+        <span class="stat-val" id="statSolved">0</span>
+        <span class="stat-lbl">SOLVED</span>
+      </div>
+      <div class="card3d stat-box">
+        <span class="stat-val" id="statAcc">0%</span>
+        <span class="stat-lbl">ACCURACY</span>
+      </div>
+    </div>
+
+    <div class="mode-stack">
+      <button class="btn3d primary mode-btn" id="btnDaily">
+        <span class="mode-left">
+          <span class="mode-icon">📅</span>
+          <span>
+            <span class="mode-name">DAILY 10</span>
+            <span class="mode-sub">SEEDED PUZZLES</span>
+          </span>
+        </span>
+        <span class="mode-pill" id="dailyPill">PLAY</span>
+      </button>
+
+      <button class="btn3d mode-btn" id="btnEndless">
+        <span class="mode-left">
+          <span class="mode-icon">❤️</span>
+          <span>
+            <span class="mode-name">ENDLESS</span>
+            <span class="mode-sub">3 HEARTS</span>
+          </span>
+        </span>
+        <span class="mode-pill" id="endlessPill">SURVIVE</span>
+      </button>
+
+      <button class="btn3d mode-btn" id="btnBlitz">
+        <span class="mode-left">
+          <span class="mode-icon">⚡</span>
+          <span>
+            <span class="mode-name">60s BLITZ</span>
+            <span class="mode-sub">SPEED RUSH</span>
+          </span>
+        </span>
+        <span class="mode-pill" id="blitzPill">BEST 0</span>
+      </button>
+    </div>
+
+    <footer class="signature">© 2026 Usman™</footer>
+  </section>
+
+  <!-- SCREEN 2: PLAY -->
+  <section id="playScreen" class="screen" aria-label="Play">
+    <div class="play-top">
+      <button class="btn3d icon-btn" id="backBtn" aria-label="Back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="hud-center">
+        <div class="hud-pill" id="modeHud">1/10</div>
+        <div class="hud-pill" id="streakHud">STREAK 0</div>
+      </div>
+      <button class="btn3d icon-btn" id="playSettingsBtn" aria-label="Settings">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <div class="timer-wrap" id="timerWrap">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+
+    <div class="rule-banner" id="ruleBanner">TAP THE IMPOSTOR</div>
+
+    <div class="grid" id="tileGrid">
+      <button class="tile" data-idx="0"></button>
+      <button class="tile" data-idx="1"></button>
+      <button class="tile" data-idx="2"></button>
+      <button class="tile" data-idx="3"></button>
+    </div>
+
+    <div class="action-strip">
+      <button class="btn3d action-btn" id="hintBtn">50/50 HINT</button>
+      <button class="btn3d primary action-btn" id="nextBtn" disabled>NEXT</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- SCREEN 3: RESULT MODAL -->
+<div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true" aria-label="Results">
+  <div class="card3d modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="resModeTitle">DAILY 10</h2>
+      <button class="btn3d icon-btn" id="resHomeBtn" aria-label="Home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="result-hero">
+      <div class="result-score" id="resScore">0/10</div>
+      <div class="result-sub" id="resTag">SESSION COMPLETE</div>
+    </div>
+
+    <div class="emoji-row" id="resEmojiRow"></div>
+
+    <div class="stats-strip">
+      <div class="card3d stat-box">
+        <span class="stat-val" id="resCorrect">0</span>
+        <span class="stat-lbl">SCORE</span>
+      </div>
+      <div class="card3d stat-box">
+        <span class="stat-val" id="resStreak">0</span>
+        <span class="stat-lbl">BEST STREAK</span>
+      </div>
+      <div class="card3d stat-box">
+        <span class="stat-val" id="resAcc">0%</span>
+        <span class="stat-lbl">ACCURACY</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn3d primary action-btn" id="playAgainBtn">PLAY AGAIN</button>
+      <button class="btn3d emerald action-btn" id="shareBtn">SHARE</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="card3d modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title">SETTINGS</h2>
+      <button class="btn3d icon-btn" id="closeSettingsBtn" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="setting-list">
+      <div class="setting-row">
+        <span>LIGHT MODE</span>
+        <button class="toggle" id="togLight" role="switch" aria-checked="false"><span class="toggle-knob"></span></button>
+      </div>
+      <div class="setting-row">
+        <span>AUTO-NEXT</span>
+        <button class="toggle on" id="togAutoNext" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
+      </div>
+      <div class="setting-row">
+        <span>SOUND</span>
+        <button class="toggle on" id="togSound" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
+      </div>
+      <div class="setting-row">
+        <span>HAPTICS</span>
+        <button class="toggle on" id="togHaptics" role="switch" aria-checked="true"><span class="toggle-knob"></span></button>
+      </div>
+    </div>
+
+    <footer class="signature">© 2026 Usman™</footer>
+  </div>
+</div>
+
+<div class="toast" id="toast">COPIED!</div>
+
+<script>
+/* ============================================================================
+ * COUNTRY DATABASE (84 Verified Countries — Ready for 206-Country Expansion)
+ * To expand: paste your full 206-country JSON array below using the exact keys:
+ * { name, flag, region, landlocked, island, euro, spaceAgency, olympicGold,
+ *   popM, gdpB, monarchy, southHemi, peakM, currency }
+ * ============================================================================ */
+const COUNTRIES = [
+  { name: "Andorra", flag: "🇦🇩", region: "Europe", landlocked: true, island: false, euro: true, spaceAgency: false, olympicGold: false, popM: 0.08, gdpB: 4.57, monarchy: true, southHemi: false, peakM: 2946, currency: "EUR" },
+  { name: "Argentina", flag: "🇦🇷", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 45.85, gdpB: 685.21, monarchy: false, southHemi: true, peakM: 6962, currency: "ARS" },
+  { name: "Australia", flag: "🇦🇺", region: "Oceania", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 27.61, gdpB: 1800.0, monarchy: true, southHemi: true, peakM: 2228, currency: "AUD" },
+  { name: "Austria", flag: "🇦🇹", region: "Europe", landlocked: true, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 9.21, gdpB: 585.55, monarchy: false, southHemi: false, peakM: 3798, currency: "EUR" },
+  { name: "Bahamas", flag: "🇧🇸", region: "Americas", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: true, popM: 0.4, gdpB: 17.22, monarchy: true, southHemi: false, peakM: 64, currency: "BSD" },
+  { name: "Bangladesh", flag: "🇧🇩", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 175.69, gdpB: 456.32, monarchy: false, southHemi: false, peakM: 1060, currency: "BDT" },
+  { name: "Barbados", flag: "🇧🇧", region: "Americas", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.28, gdpB: 8.02, monarchy: false, southHemi: false, peakM: 336, currency: "BBD" },
+  { name: "Belgium", flag: "🇧🇪", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 11.92, gdpB: 725.47, monarchy: true, southHemi: false, peakM: 694, currency: "EUR" },
+  { name: "Bhutan", flag: "🇧🇹", region: "Asia", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: false, popM: 0.8, gdpB: 3.65, monarchy: true, southHemi: false, peakM: 7570, currency: "BTN" },
+  { name: "Bolivia", flag: "🇧🇴", region: "Americas", landlocked: true, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 12.58, gdpB: 64.77, monarchy: false, southHemi: true, peakM: 6542, currency: "BOB" },
+  { name: "Botswana", flag: "🇧🇼", region: "Africa", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 2.56, gdpB: 19.93, monarchy: false, southHemi: true, peakM: 1495, currency: "BWP" },
+  { name: "Brazil", flag: "🇧🇷", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 212.81, gdpB: 2280.0, monarchy: false, southHemi: true, peakM: 2994, currency: "BRL" },
+  { name: "Brunei", flag: "🇧🇳", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: false, popM: 0.47, gdpB: 15.0, monarchy: true, southHemi: false, peakM: 1850, currency: "BND" },
+  { name: "Canada", flag: "🇨🇦", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 41.65, gdpB: 2320.0, monarchy: true, southHemi: false, peakM: 5959, currency: "CAD" },
+  { name: "Chile", flag: "🇨🇱", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 19.86, gdpB: 357.37, monarchy: false, southHemi: true, peakM: 6893, currency: "CLP" },
+  { name: "China", flag: "🇨🇳", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 1406.59, gdpB: 19500.0, monarchy: false, southHemi: false, peakM: 8849, currency: "CNY" },
+  { name: "Colombia", flag: "🇨🇴", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 53.43, gdpB: 457.1, monarchy: false, southHemi: false, peakM: 5730, currency: "COP" },
+  { name: "Cuba", flag: "🇨🇺", region: "Americas", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: true, popM: 10.94, gdpB: 107.35, monarchy: false, southHemi: false, peakM: 1974, currency: "CUP" },
+  { name: "Czech Republic", flag: "🇨🇿", region: "Europe", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 10.91, gdpB: 391.03, monarchy: false, southHemi: false, peakM: 1602, currency: "CZK" },
+  { name: "Denmark", flag: "🇩🇰", region: "Europe", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 6.01, gdpB: 470.95, monarchy: true, southHemi: false, peakM: 171, currency: "DKK" },
+  { name: "Egypt", flag: "🇪🇬", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 118.37, gdpB: 365.25, monarchy: false, southHemi: false, peakM: 2629, currency: "EGP" },
+  { name: "Ethiopia", flag: "🇪🇹", region: "Africa", landlocked: true, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 135.47, gdpB: 126.36, monarchy: false, southHemi: false, peakM: 4550, currency: "ETB" },
+  { name: "Fiji", flag: "🇫🇯", region: "Oceania", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: true, popM: 0.93, gdpB: 6.18, monarchy: false, southHemi: true, peakM: 1324, currency: "FJD" },
+  { name: "Finland", flag: "🇫🇮", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: false, olympicGold: true, popM: 5.64, gdpB: 318.41, monarchy: false, southHemi: false, peakM: 1328, currency: "EUR" },
+  { name: "France", flag: "🇫🇷", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 69.0, gdpB: 3380.0, monarchy: false, southHemi: false, peakM: 4810, currency: "EUR" },
+  { name: "Germany", flag: "🇩🇪", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 83.52, gdpB: 5120.0, monarchy: false, southHemi: false, peakM: 2963, currency: "EUR" },
+  { name: "Ghana", flag: "🇬🇭", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 35.06, gdpB: 114.21, monarchy: false, southHemi: false, peakM: 885, currency: "GHS" },
+  { name: "United Kingdom", flag: "🇬🇧", region: "Europe", landlocked: false, island: true, euro: false, spaceAgency: true, olympicGold: true, popM: 69.5, gdpB: 4010.0, monarchy: true, southHemi: false, peakM: 1345, currency: "GBP" },
+  { name: "Greece", flag: "🇬🇷", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 10.37, gdpB: 280.64, monarchy: false, southHemi: false, peakM: 2917, currency: "EUR" },
+  { name: "Hungary", flag: "🇭🇺", region: "Europe", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 9.51, gdpB: 246.49, monarchy: false, southHemi: false, peakM: 1014, currency: "HUF" },
+  { name: "Iceland", flag: "🇮🇸", region: "Europe", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.39, gdpB: 38.47, monarchy: false, southHemi: false, peakM: 2110, currency: "ISK" },
+  { name: "India", flag: "🇮🇳", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 1463.87, gdpB: 3910.0, monarchy: false, southHemi: false, peakM: 8586, currency: "INR" },
+  { name: "Indonesia", flag: "🇮🇩", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: true, olympicGold: true, popM: 285.72, gdpB: 1450.0, monarchy: false, southHemi: true, peakM: 4884, currency: "IDR" },
+  { name: "Iran", flag: "🇮🇷", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 92.42, gdpB: 443.23, monarchy: false, southHemi: false, peakM: 5625, currency: "IRR" },
+  { name: "Ireland", flag: "🇮🇪", region: "Europe", landlocked: false, island: true, euro: true, spaceAgency: false, olympicGold: true, popM: 5.48, gdpB: 680.75, monarchy: false, southHemi: false, peakM: 1041, currency: "EUR" },
+  { name: "Italy", flag: "🇮🇹", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 58.94, gdpB: 2560.0, monarchy: false, southHemi: false, peakM: 4748, currency: "EUR" },
+  { name: "Jamaica", flag: "🇯🇲", region: "Americas", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: true, popM: 2.84, gdpB: 22.7, monarchy: true, southHemi: false, peakM: 2256, currency: "JMD" },
+  { name: "Japan", flag: "🇯🇵", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: true, olympicGold: true, popM: 123.37, gdpB: 4440.0, monarchy: true, southHemi: false, peakM: 3776, currency: "JPY" },
+  { name: "Jordan", flag: "🇯🇴", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 11.52, gdpB: 61.61, monarchy: true, southHemi: false, peakM: 1854, currency: "JOD" },
+  { name: "Kazakhstan", flag: "🇰🇿", region: "Asia", landlocked: true, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 20.84, gdpB: 306.33, monarchy: false, southHemi: false, peakM: 7010, currency: "KZT" },
+  { name: "Kenya", flag: "🇰🇪", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 57.53, gdpB: 135.94, monarchy: false, southHemi: false, peakM: 5199, currency: "KES" },
+  { name: "Luxembourg", flag: "🇱🇺", region: "Europe", landlocked: true, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 0.69, gdpB: 101.16, monarchy: true, southHemi: false, peakM: 559, currency: "EUR" },
+  { name: "Madagascar", flag: "🇲🇬", region: "Africa", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 32.74, gdpB: 19.48, monarchy: false, southHemi: true, peakM: 2876, currency: "MGA" },
+  { name: "Maldives", flag: "🇲🇻", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.53, gdpB: 7.74, monarchy: false, southHemi: false, peakM: 5, currency: "MVR" },
+  { name: "Malta", flag: "🇲🇹", region: "Europe", landlocked: false, island: true, euro: true, spaceAgency: false, olympicGold: false, popM: 0.58, gdpB: 27.9, monarchy: false, southHemi: false, peakM: 253, currency: "EUR" },
+  { name: "Mauritius", flag: "🇲🇺", region: "Africa", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 1.24, gdpB: 17.62, monarchy: false, southHemi: true, peakM: 828, currency: "MUR" },
+  { name: "Mexico", flag: "🇲🇽", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 131.95, gdpB: 1840.0, monarchy: false, southHemi: false, peakM: 5636, currency: "MXN" },
+  { name: "Monaco", flag: "🇲🇨", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: false, olympicGold: false, popM: 0.04, gdpB: 11.97, monarchy: true, southHemi: false, peakM: 162, currency: "EUR" },
+  { name: "Mongolia", flag: "🇲🇳", region: "Asia", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 3.57, gdpB: 25.37, monarchy: false, southHemi: false, peakM: 4374, currency: "MNT" },
+  { name: "Morocco", flag: "🇲🇦", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 38.43, gdpB: 183.97, monarchy: true, southHemi: false, peakM: 4165, currency: "MAD" },
+  { name: "Nepal", flag: "🇳🇵", region: "Asia", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: false, popM: 29.62, gdpB: 45.49, monarchy: false, southHemi: false, peakM: 8849, currency: "NPR" },
+  { name: "Netherlands", flag: "🇳🇱", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 18.09, gdpB: 1320.0, monarchy: true, southHemi: false, peakM: 862, currency: "EUR" },
+  { name: "New Zealand", flag: "🇳🇿", region: "Oceania", landlocked: false, island: true, euro: false, spaceAgency: true, olympicGold: true, popM: 5.32, gdpB: 264.06, monarchy: true, southHemi: true, peakM: 3724, currency: "NZD" },
+  { name: "Nigeria", flag: "🇳🇬", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 237.53, gdpB: 290.79, monarchy: false, southHemi: false, peakM: 2419, currency: "NGN" },
+  { name: "Norway", flag: "🇳🇴", region: "Europe", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 5.61, gdpB: 530.76, monarchy: true, southHemi: false, peakM: 2469, currency: "NOK" },
+  { name: "Oman", flag: "🇴🇲", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: false, popM: 5.49, gdpB: 109.73, monarchy: true, southHemi: false, peakM: 3004, currency: "OMR" },
+  { name: "Pakistan", flag: "🇵🇰", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 255.22, gdpB: 408.63, monarchy: false, southHemi: false, peakM: 8611, currency: "PKR" },
+  { name: "Papua New Guinea", flag: "🇵🇬", region: "Oceania", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 10.76, gdpB: 33.11, monarchy: true, southHemi: true, peakM: 4509, currency: "PGK" },
+  { name: "Paraguay", flag: "🇵🇾", region: "Americas", landlocked: true, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 7.01, gdpB: 49.28, monarchy: false, southHemi: true, peakM: 842, currency: "PYG" },
+  { name: "Peru", flag: "🇵🇪", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 34.58, gdpB: 334.85, monarchy: false, southHemi: true, peakM: 6746, currency: "PEN" },
+  { name: "Philippines", flag: "🇵🇭", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: true, olympicGold: true, popM: 116.79, gdpB: 487.09, monarchy: false, southHemi: false, peakM: 2954, currency: "PHP" },
+  { name: "Poland", flag: "🇵🇱", region: "Europe", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 36.42, gdpB: 1040.0, monarchy: false, southHemi: false, peakM: 2499, currency: "PLN" },
+  { name: "Portugal", flag: "🇵🇹", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 11.41, gdpB: 348.64, monarchy: false, southHemi: false, peakM: 2351, currency: "EUR" },
+  { name: "Qatar", flag: "🇶🇦", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 2.87, gdpB: 215.56, monarchy: true, southHemi: false, peakM: 103, currency: "QAR" },
+  { name: "Rwanda", flag: "🇷🇼", region: "Africa", landlocked: true, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 14.57, gdpB: 16.37, monarchy: false, southHemi: true, peakM: 4519, currency: "RWF" },
+  { name: "Samoa", flag: "🇼🇸", region: "Oceania", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.22, gdpB: 1.29, monarchy: false, southHemi: true, peakM: 1857, currency: "WST" },
+  { name: "San Marino", flag: "🇸🇲", region: "Europe", landlocked: true, island: false, euro: true, spaceAgency: false, olympicGold: false, popM: 0.03, gdpB: 2.03, monarchy: false, southHemi: false, peakM: 739, currency: "EUR" },
+  { name: "Saudi Arabia", flag: "🇸🇦", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: false, popM: 36.97, gdpB: 1270.0, monarchy: true, southHemi: false, peakM: 3000, currency: "SAR" },
+  { name: "Seychelles", flag: "🇸🇨", region: "Africa", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.12, gdpB: 2.39, monarchy: false, southHemi: true, peakM: 905, currency: "SCR" },
+  { name: "Singapore", flag: "🇸🇬", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: true, popM: 6.11, gdpB: 603.87, monarchy: false, southHemi: false, peakM: 166, currency: "SGD" },
+  { name: "South Africa", flag: "🇿🇦", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 64.75, gdpB: 449.66, monarchy: false, southHemi: true, peakM: 3450, currency: "ZAR" },
+  { name: "South Korea", flag: "🇰🇷", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 51.68, gdpB: 1880.0, monarchy: false, southHemi: false, peakM: 1950, currency: "KRW" },
+  { name: "Spain", flag: "🇪🇸", region: "Europe", landlocked: false, island: false, euro: true, spaceAgency: true, olympicGold: true, popM: 49.36, gdpB: 1910.0, monarchy: true, southHemi: false, peakM: 3718, currency: "EUR" },
+  { name: "Sri Lanka", flag: "🇱🇰", region: "Asia", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 21.76, gdpB: 108.83, monarchy: false, southHemi: false, peakM: 2524, currency: "LKR" },
+  { name: "Sweden", flag: "🇸🇪", region: "Europe", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 10.6, gdpB: 676.54, monarchy: true, southHemi: false, peakM: 2100, currency: "SEK" },
+  { name: "Switzerland", flag: "🇨🇭", region: "Europe", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 9.09, gdpB: 1040.0, monarchy: false, southHemi: false, peakM: 4634, currency: "CHF" },
+  { name: "Tanzania", flag: "🇹🇿", region: "Africa", landlocked: false, island: false, euro: false, spaceAgency: false, olympicGold: false, popM: 70.55, gdpB: 95.9, monarchy: false, southHemi: true, peakM: 5895, currency: "TZS" },
+  { name: "Thailand", flag: "🇹🇭", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 71.62, gdpB: 576.95, monarchy: true, southHemi: false, peakM: 2565, currency: "THB" },
+  { name: "Tonga", flag: "🇹🇴", region: "Oceania", landlocked: false, island: true, euro: false, spaceAgency: false, olympicGold: false, popM: 0.1, gdpB: 0.684, monarchy: true, southHemi: true, peakM: 1046, currency: "TOP" },
+  { name: "Turkey", flag: "🇹🇷", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 85.88, gdpB: 1600.0, monarchy: false, southHemi: false, peakM: 5137, currency: "TRY" },
+  { name: "Uganda", flag: "🇺🇬", region: "Africa", landlocked: true, island: false, euro: false, spaceAgency: false, olympicGold: true, popM: 51.38, gdpB: 61.99, monarchy: false, southHemi: false, peakM: 5110, currency: "UGX" },
+  { name: "United Arab Emirates", flag: "🇦🇪", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 11.51, gdpB: 614.4, monarchy: true, southHemi: false, peakM: 1905, currency: "AED" },
+  { name: "United States", flag: "🇺🇸", region: "Americas", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 341.78, gdpB: 30770.0, monarchy: false, southHemi: false, peakM: 6190, currency: "USD" },
+  { name: "Vietnam", flag: "🇻🇳", region: "Asia", landlocked: false, island: false, euro: false, spaceAgency: true, olympicGold: true, popM: 101.6, gdpB: 514.7, monarchy: false, southHemi: false, peakM: 3144, currency: "VND" }
+];
+
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "find_the_impostor_usman_v1";
+
+  /* --------------------------------------------------------------------------
+   * CURRENCY SHORT LABELS FOR CRISP 2-WORD PROOF BADGES
+   * -------------------------------------------------------------------------- */
+  const CURRENCY_LABELS = {
+    JPY: "USES YEN", USD: "USES USD", GBP: "USES POUND", CHF: "USES FRANC",
+    CNY: "USES YUAN", INR: "USES RUPEE", PKR: "USES RUPEE", AUD: "USES AUD",
+    CAD: "USES CAD", BRL: "USES REAL", MXN: "USES PESO", KRW: "USES WON",
+    RUB: "USES RUBLE", TRY: "USES LIRA", SAR: "USES RIYAL", AED: "USES DIRHAM",
+    SEK: "USES KRONA", NOK: "USES KRONE", DKK: "USES KRONE", PLN: "USES ZLOTY",
+    CZK: "USES KORUNA", HUF: "USES FORINT", ZAR: "USES RAND", EGP: "USES POUND",
+    NGN: "USES NAIRA", SGD: "USES SGD", NZD: "USES NZD", THB: "USES BAHT",
+    VND: "USES DONG", IDR: "USES RUPIAH", PHP: "USES PESO", ARS: "USES PESO",
+    CLP: "USES PESO", COP: "USES PESO", PEN: "USES SOL", ISK: "USES KRONA"
+  };
+
+  function formatPop(popM) {
+    if (popM < 1) return Math.round(popM * 1000) + "K POP";
+    if (popM >= 100) return Math.round(popM) + "M POP";
+    return (popM < 10 ? popM.toFixed(1) : Math.round(popM)) + "M POP";
+  }
+
+  function formatGdp(gdpB) {
+    if (gdpB >= 1000) return "$" + (gdpB / 1000).toFixed(1) + "T GDP";
+    if (gdpB < 10) return "$" + gdpB.toFixed(1) + "B GDP";
+    return "$" + Math.round(gdpB) + "B GDP";
+  }
+
+  /* --------------------------------------------------------------------------
+   * 12 BUILT-IN FACT RULES (AUTO-GENERATED + STRICT UNIQUENESS CHECK)
+   * -------------------------------------------------------------------------- */
+  const RULES = [
+    {
+      id: "landlocked",
+      label: "ALL 3: LANDLOCKED",
+      test: c => c.landlocked === true,
+      proof: () => "COASTAL"
+    },
+    {
+      id: "island",
+      label: "ALL 3: ISLAND NATION",
+      test: c => c.island === true,
+      proof: () => "MAINLAND"
+    },
+    {
+      id: "euro",
+      label: "ALL 3: USES EURO",
+      test: c => c.euro === true,
+      proof: c => (c.currency && CURRENCY_LABELS[c.currency]) ? CURRENCY_LABELS[c.currency] : "NON-EURO"
+    },
+    {
+      id: "spaceAgency",
+      label: "ALL 3: SPACE AGENCY",
+      test: c => c.spaceAgency === true,
+      proof: () => "NO AGENCY"
+    },
+    {
+      id: "olympicGold",
+      label: "ALL 3: OLYMPIC GOLD",
+      test: c => c.olympicGold === true,
+      proof: () => "0 GOLD"
+    },
+    {
+      id: "pop100M",
+      label: "ALL 3: 100M+ PEOPLE",
+      test: c => c.popM >= 100,
+      proof: c => formatPop(c.popM)
+    },
+    {
+      id: "popUnder1M",
+      label: "ALL 3: UNDER 1M PEOPLE",
+      test: c => c.popM < 1,
+      proof: c => formatPop(c.popM)
+    },
+    {
+      id: "region_asia",
+      label: "ALL 3: ASIA",
+      test: c => c.region === "Asia",
+      proof: c => c.region.toUpperCase()
+    },
+    {
+      id: "region_europe",
+      label: "ALL 3: EUROPE",
+      test: c => c.region === "Europe",
+      proof: c => c.region.toUpperCase()
+    },
+    {
+      id: "region_africa",
+      label: "ALL 3: AFRICA",
+      test: c => c.region === "Africa",
+      proof: c => c.region.toUpperCase()
+    },
+    {
+      id: "region_americas",
+      label: "ALL 3: AMERICAS",
+      test: c => c.region === "Americas",
+      proof: c => c.region.toUpperCase()
+    },
+    {
+      id: "southHemi",
+      label: "ALL 3: SOUTHERN HEMI",
+      test: c => c.southHemi === true,
+      proof: () => "NORTH HEMI"
+    },
+    {
+      id: "gdp1T",
+      label: "ALL 3: TRILLION $ GDP",
+      test: c => c.gdpB >= 1000,
+      proof: c => formatGdp(c.gdpB)
+    },
+    {
+      id: "monarchy",
+      label: "ALL 3: MONARCHY",
+      test: c => c.monarchy === true,
+      proof: () => "REPUBLIC"
+    },
+    {
+      id: "peak4000",
+      label: "ALL 3: PEAK 4,000m+",
+      test: c => c.peakM >= 4000,
+      proof: c => "PEAK " + c.peakM.toLocaleString("en-US") + "m"
+    }
+  ];
+
+  // Also check inverse 3-vs-1 splits so no secondary rule can silently create a valid alternate answer
+  function countValidSplits(quartet) {
+    let validSplits = 0;
+    for (let i = 0; i < RULES.length; i++) {
+      const r = RULES[i];
+      let trues = 0;
+      for (let j = 0; j < 4; j++) {
+        if (r.test(quartet[j])) trues++;
+      }
+      if (trues === 3) validSplits++;
+      // Also guard against an obvious 1-vs-3 inverse split on core geographic/flagship rules
+      if (trues === 1 && (r.id === "landlocked" || r.id === "island" || r.id === "euro" || r.id === "monarchy" || r.id === "southHemi" || r.id.startsWith("region_"))) {
+        validSplits++;
+      }
+    }
+    return validSplits;
+  }
+
+  /* --------------------------------------------------------------------------
+   * SEEDED PRNG (FOR DAILY 10)
+   * -------------------------------------------------------------------------- */
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function pickUnique(arr, count, rng) {
+    const copy = arr.slice();
+    const out = [];
+    for (let i = 0; i < count && copy.length > 0; i++) {
+      const idx = Math.floor(rng() * copy.length);
+      out.push(copy.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  function shuffle(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  /* --------------------------------------------------------------------------
+   * STRICT PUZZLE GENERATOR
+   * -------------------------------------------------------------------------- */
+  function generatePuzzle(rng, avoidRuleIds = []) {
+    const candidateRules = RULES.filter(r => !avoidRuleIds.includes(r.id));
+    const orderedRules = shuffle(candidateRules.length ? candidateRules : RULES, rng);
+
+    for (let rIdx = 0; rIdx < orderedRules.length; rIdx++) {
+      const rule = orderedRules[rIdx];
+      const matches = COUNTRIES.filter(c => rule.test(c));
+      const outsiders = COUNTRIES.filter(c => !rule.test(c));
+      if (matches.length < 3 || outsiders.length < 1) continue;
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const trio = pickUnique(matches, 3, rng);
+        const impostor = outsiders[Math.floor(rng() * outsiders.length)];
+        const quartet = shuffle([trio[0], trio[1], trio[2], impostor], rng);
+
+        // STRICT LOGIC GUARANTEE: ONLY this 1 rule cleanly separates 3 vs 1
+        if (countValidSplits(quartet) === 1) {
+          const impostorIdx = quartet.indexOf(impostor);
+          return {
+            rule,
+            tiles: quartet,
+            impostorIdx,
+            proofBadge: rule.proof(impostor)
+          };
+        }
+      }
+    }
+
+    // Ultra-safe fallback (still strictly verified against all 12 rules)
+    for (let rIdx = 0; rIdx < RULES.length; rIdx++) {
+      const rule = RULES[rIdx];
+      const matches = COUNTRIES.filter(c => rule.test(c));
+      const outsiders = COUNTRIES.filter(c => !rule.test(c));
+      for (let attempt = 0; attempt < 150; attempt++) {
+        const trio = pickUnique(matches, 3, rng);
+        const impostor = outsiders[Math.floor(rng() * outsiders.length)];
+        const quartet = shuffle([trio[0], trio[1], trio[2], impostor], rng);
+        if (countValidSplits(quartet) === 1) {
+          return {
+            rule,
+            tiles: quartet,
+            impostorIdx: quartet.indexOf(impostor),
+            proofBadge: rule.proof(impostor)
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function buildDailySet(dateKey) {
+    const rng = mulberry32(hashString("USMAN_IMPOSTOR_" + dateKey));
+    const puzzles = [];
+    const recentRules = [];
+    for (let i = 0; i < 10; i++) {
+      const p = generatePuzzle(rng, recentRules.slice(-4));
+      puzzles.push(p);
+      recentRules.push(p.rule.id);
+    }
+    return puzzles;
+  }
+
+  /* --------------------------------------------------------------------------
+   * STORAGE (SAFE TRY/CATCH)
+   * -------------------------------------------------------------------------- */
+  const defaultData = {
+    bestStreak: 0,
+    totalSolved: 0,
+    totalAttempted: 0,
+    blitzBest: 0,
+    dailyCompleted: {},
+    settings: {
+      lightMode: false,
+      autoNext: true,
+      sound: true,
+      haptics: true
+    }
+  };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultData));
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultData,
+        ...parsed,
+        settings: { ...defaultData.settings, ...(parsed.settings || {}) },
+        dailyCompleted: parsed.dailyCompleted || {}
+      };
+    } catch {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch {
+      // Ignore storage quota / sandbox restrictions
+    }
+  }
+
+  let store = loadStore();
+
+  /* --------------------------------------------------------------------------
+   * OFFLINE WEB AUDIO API SYNTH + HAPTICS
+   * -------------------------------------------------------------------------- */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!store.settings.sound) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playTone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  const sfx = {
+    tap() {
+      playTone(520, 0.055, "triangle", 0.09);
+    },
+    reveal() {
+      playTone(587.33, 0.11, "sine", 0.13, 0);
+      playTone(880, 0.18, "sine", 0.14, 0.07);
+    },
+    streak() {
+      playTone(587.33, 0.09, "triangle", 0.13, 0);
+      playTone(783.99, 0.10, "triangle", 0.13, 0.06);
+      playTone(1046.5, 0.22, "triangle", 0.15, 0.12);
+    },
+    wrong() {
+      playTone(175, 0.14, "sawtooth", 0.11, 0);
+      playTone(138, 0.20, "sawtooth", 0.11, 0.09);
+    }
+  };
+
+  function vibrate(pattern) {
+    if (!store.settings.haptics) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch {
+      // Ignore unsupported environments
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * DOM REFS
+   * -------------------------------------------------------------------------- */
+  const el = {
+    homeScreen: document.getElementById("homeScreen"),
+    playScreen: document.getElementById("playScreen"),
+    statBestStreak: document.getElementById("statBestStreak"),
+    statSolved: document.getElementById("statSolved"),
+    statAcc: document.getElementById("statAcc"),
+    dailyPill: document.getElementById("dailyPill"),
+    blitzPill: document.getElementById("blitzPill"),
+    btnDaily: document.getElementById("btnDaily"),
+    btnEndless: document.getElementById("btnEndless"),
+    btnBlitz: document.getElementById("btnBlitz"),
+    backBtn: document.getElementById("backBtn"),
+    homeSettingsBtn: document.getElementById("homeSettingsBtn"),
+    playSettingsBtn: document.getElementById("playSettingsBtn"),
+    modeHud: document.getElementById("modeHud"),
+    streakHud: document.getElementById("streakHud"),
+    timerWrap: document.getElementById("timerWrap"),
+    timerFill: document.getElementById("timerFill"),
+    ruleBanner: document.getElementById("ruleBanner"),
+    tileGrid: document.getElementById("tileGrid"),
+    tiles: Array.from(document.querySelectorAll(".tile")),
+    hintBtn: document.getElementById("hintBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    resultModal: document.getElementById("resultModal"),
+    resModeTitle: document.getElementById("resModeTitle"),
+    resScore: document.getElementById("resScore"),
+    resTag: document.getElementById("resTag"),
+    resEmojiRow: document.getElementById("resEmojiRow"),
+    resCorrect: document.getElementById("resCorrect"),
+    resStreak: document.getElementById("resStreak"),
+    resAcc: document.getElementById("resAcc"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    shareBtn: document.getElementById("shareBtn"),
+    resHomeBtn: document.getElementById("resHomeBtn"),
+    settingsModal: document.getElementById("settingsModal"),
+    closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+    togLight: document.getElementById("togLight"),
+    togAutoNext: document.getElementById("togAutoNext"),
+    togSound: document.getElementById("togSound"),
+    togHaptics: document.getElementById("togHaptics"),
+    toast: document.getElementById("toast")
+  };
+
+  /* --------------------------------------------------------------------------
+   * GAME STATE
+   * -------------------------------------------------------------------------- */
+  const state = {
+    mode: "daily", // "daily" | "endless" | "blitz"
+    active: false,
+    roundIndex: 0,
+    score: 0,
+    attempted: 0,
+    streak: 0,
+    sessionBestStreak: 0,
+    hearts: 3,
+    history: [], // true / false per round
+    dailyPuzzles: [],
+    recentRules: [],
+    currentPuzzle: null,
+    resolved: false,
+    hintUsed: false,
+    autoNextTimer: null,
+    rafId: null,
+    timerEnd: 0,
+    timerDuration: 0
+  };
+
+  /* --------------------------------------------------------------------------
+   * UI SYNC & THEME
+   * -------------------------------------------------------------------------- */
+  function applyTheme() {
+    document.documentElement.classList.toggle("light", !!store.settings.lightMode);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", store.settings.lightMode ? "#F1F5F9" : "#0B1120");
+    syncToggles();
+  }
+
+  function syncToggles() {
+    const map = [
+      [el.togLight, store.settings.lightMode],
+      [el.togAutoNext, store.settings.autoNext],
+      [el.togSound, store.settings.sound],
+      [el.togHaptics, store.settings.haptics]
+    ];
+    map.forEach(([node, val]) => {
+      node.classList.toggle("on", !!val);
+      node.setAttribute("aria-checked", val ? "true" : "false");
+    });
+  }
+
+  function updateHomeStats() {
+    el.statBestStreak.textContent = store.bestStreak;
+    el.statSolved.textContent = store.totalSolved;
+    const acc = store.totalAttempted > 0
+      ? Math.round((store.totalSolved / store.totalAttempted) * 100)
+      : 0;
+    el.statAcc.textContent = acc + "%";
+
+    const today = getTodayKey();
+    const dailyRec = store.dailyCompleted[today];
+    if (dailyRec) {
+      el.dailyPill.textContent = `${dailyRec.score}/10 ✓`;
+      el.dailyPill.classList.add("done");
+    } else {
+      el.dailyPill.textContent = "PLAY";
+      el.dailyPill.classList.remove("done");
+    }
+    el.blitzPill.textContent = `BEST ${store.blitzBest}`;
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove("show"), 1500);
+  }
+
+  function showScreen(name) {
+    el.homeScreen.classList.toggle("active", name === "home");
+    el.playScreen.classList.toggle("active", name === "play");
+  }
+
+  function clearTimers() {
+    if (state.autoNextTimer) {
+      clearTimeout(state.autoNextTimer);
+      state.autoNextTimer = null;
+    }
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * SESSION FLOW
+   * -------------------------------------------------------------------------- */
+  function startMode(mode) {
+    sfx.tap();
+    vibrate(12);
+    clearTimers();
+    el.resultModal.classList.remove("open");
+
+    state.mode = mode;
+    state.active = true;
+    state.roundIndex = 0;
+    state.score = 0;
+    state.attempted = 0;
+    state.streak = 0;
+    state.sessionBestStreak = 0;
+    state.hearts = 3;
+    state.history = [];
+    state.recentRules = [];
+    state.resolved = false;
+
+    if (mode === "daily") {
+      state.dailyPuzzles = buildDailySet(getTodayKey());
+    }
+
+    showScreen("play");
+
+    if (mode === "blitz") {
+      state.timerDuration = 60000;
+      state.timerEnd = performance.now() + state.timerDuration;
+      el.timerWrap.classList.remove("hidden");
+      startTimerLoop();
+    } else if (mode === "daily") {
+      el.timerWrap.classList.remove("hidden");
+    } else {
+      el.timerWrap.classList.add("hidden");
+    }
+
+    loadNextRound();
+  }
+
+  function updateHud() {
+    if (state.mode === "daily") {
+      el.modeHud.textContent = `${Math.min(state.roundIndex + 1, 10)}/10`;
+    } else if (state.mode === "endless") {
+      let html = '<span class="hearts">';
+      for (let i = 0; i < 3; i++) {
+        html += `<span class="${i < state.hearts ? "" : "heart-lost"}">❤️</span>`;
+      }
+      html += "</span>";
+      el.modeHud.innerHTML = html;
+    } else {
+      const rem = Math.max(0, Math.ceil((state.timerEnd - performance.now()) / 1000));
+      el.modeHud.textContent = `${rem}s`;
+    }
+
+    el.streakHud.textContent = `STREAK ${state.streak}`;
+    el.streakHud.classList.toggle("streak-hot", state.streak >= 3);
+  }
+
+  function startTimerLoop() {
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    const tick = (now) => {
+      if (!state.active) return;
+      const remaining = Math.max(0, state.timerEnd - now);
+      const frac = state.timerDuration > 0 ? remaining / state.timerDuration : 0;
+      el.timerFill.style.transform = `scaleX(${frac})`;
+      el.timerFill.classList.toggle("warn", frac < 0.25);
+
+      if (state.mode === "blitz") {
+        el.modeHud.textContent = `${Math.ceil(remaining / 1000)}s`;
+        if (remaining <= 0) {
+          finishSession();
+          return;
+        }
+      } else if (state.mode === "daily" && !state.resolved) {
+        if (remaining <= 0) {
+          handleGuess(-1); // Timeout in Daily round
+          return;
+        }
+      }
+      state.rafId = requestAnimationFrame(tick);
+    };
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function loadNextRound() {
+    if (!state.active) return;
+    if (state.autoNextTimer) {
+      clearTimeout(state.autoNextTimer);
+      state.autoNextTimer = null;
+    }
+
+    if (state.mode === "daily" && state.roundIndex >= 10) {
+      finishSession();
+      return;
+    }
+    if (state.mode === "endless" && state.hearts <= 0) {
+      finishSession();
+      return;
+    }
+
+    let puzzle;
+    if (state.mode === "daily") {
+      puzzle = state.dailyPuzzles[state.roundIndex];
+    } else {
+      puzzle = generatePuzzle(Math.random, state.recentRules.slice(-3));
+      state.recentRules.push(puzzle.rule.id);
+    }
+
+    state.currentPuzzle = puzzle;
+    state.resolved = false;
+    state.hintUsed = false;
+
+    el.ruleBanner.className = "rule-banner";
+    el.ruleBanner.textContent = "TAP THE IMPOSTOR";
+    el.hintBtn.disabled = false;
+    el.nextBtn.disabled = true;
+
+    el.tiles.forEach((tile, idx) => {
+      const c = puzzle.tiles[idx];
+      tile.className = "tile";
+      tile.disabled = false;
+      tile.innerHTML =
+        `<span class="tile-flag">${c.flag}</span>` +
+        `<span class="tile-name">${c.name}</span>` +
+        `<span class="tile-proof">${idx === puzzle.impostorIdx ? puzzle.proofBadge : ""}</span>`;
+    });
+
+    updateHud();
+
+    if (state.mode === "daily") {
+      state.timerDuration = 15000;
+      state.timerEnd = performance.now() + state.timerDuration;
+      el.timerFill.style.transform = "scaleX(1)";
+      el.timerFill.classList.remove("warn");
+      startTimerLoop();
+    }
+  }
+
+  function handleGuess(idx) {
+    if (!state.active || state.resolved) return;
+    state.resolved = true;
+    el.hintBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.mode === "daily" && state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+
+    const p = state.currentPuzzle;
+    const isCorrect = idx === p.impostorIdx;
+
+    state.attempted++;
+    store.totalAttempted++;
+    state.history.push(isCorrect);
+
+    if (isCorrect) {
+      state.score++;
+      state.streak++;
+      store.totalSolved++;
+      if (state.streak > state.sessionBestStreak) state.sessionBestStreak = state.streak;
+      if (state.streak > store.bestStreak) store.bestStreak = state.streak;
+
+      if (state.streak >= 3) sfx.streak();
+      else sfx.reveal();
+      vibrate(18);
+    } else {
+      state.streak = 0;
+      if (state.mode === "endless") state.hearts = Math.max(0, state.hearts - 1);
+      sfx.wrong();
+      vibrate([25, 45, 35]);
+    }
+    saveStore();
+
+    // Instant tactile reveal
+    el.ruleBanner.className = "rule-banner pop " + (isCorrect ? "ok" : "bad");
+    el.ruleBanner.textContent = p.rule.label;
+
+    el.tiles.forEach((tile, i) => {
+      tile.disabled = true;
+      tile.classList.remove("hint-dim");
+      if (i === p.impostorIdx) {
+        tile.classList.add(isCorrect ? "impostor-caught" : "impostor-missed");
+      } else {
+        tile.classList.add("match");
+        if (i === idx) tile.classList.add("wrong-tap");
+      }
+    });
+
+    updateHud();
+    state.roundIndex++;
+
+    // Auto-advance after 1.2s if Auto-Next is ON
+    const sessionOver =
+      (state.mode === "daily" && state.roundIndex >= 10) ||
+      (state.mode === "endless" && state.hearts <= 0);
+
+    if (store.settings.autoNext) {
+      state.autoNextTimer = setTimeout(() => {
+        if (!state.active) return;
+        if (sessionOver) finishSession();
+        else loadNextRound();
+      }, 1200);
+    }
+  }
+
+  function useHint() {
+    if (!state.active || state.resolved || state.hintUsed) return;
+    state.hintUsed = true;
+    el.hintBtn.disabled = true;
+    sfx.tap();
+    vibrate(12);
+
+    const p = state.currentPuzzle;
+    const innocentIndices = [0, 1, 2, 3].filter(i => i !== p.impostorIdx);
+    const dimIdx = innocentIndices[Math.floor(Math.random() * innocentIndices.length)];
+    el.tiles[dimIdx].classList.add("hint-dim");
+    el.tiles[dimIdx].disabled = true;
+  }
+
+  function advanceManual() {
+    if (!state.active || !state.resolved) return;
+    sfx.tap();
+    vibrate(10);
+    if (state.autoNextTimer) {
+      clearTimeout(state.autoNextTimer);
+      state.autoNextTimer = null;
+    }
+    if ((state.mode === "daily" && state.roundIndex >= 10) ||
+        (state.mode === "endless" && state.hearts <= 0)) {
+      finishSession();
+    } else {
+      loadNextRound();
+    }
+  }
+
+  function finishSession() {
+    state.active = false;
+    clearTimers();
+
+    const acc = state.attempted > 0
+      ? Math.round((state.score / state.attempted) * 100)
+      : 0;
+
+    if (state.mode === "daily") {
+      const today = getTodayKey();
+      const prev = store.dailyCompleted[today];
+      if (!prev || state.score > prev.score) {
+        store.dailyCompleted[today] = { score: state.score, acc };
+      }
+    } else if (state.mode === "blitz") {
+      if (state.score > store.blitzBest) store.blitzBest = state.score;
+    }
+    saveStore();
+    updateHomeStats();
+
+    const modeTitles = { daily: "DAILY 10", endless: "ENDLESS", blitz: "60s BLITZ" };
+    el.resModeTitle.textContent = modeTitles[state.mode];
+    el.resScore.textContent = state.mode === "daily" ? `${state.score}/10` : `${state.score}`;
+    el.resTag.textContent = state.mode === "daily"
+      ? getTodayKey()
+      : (state.mode === "blitz" ? `BEST ${store.blitzBest}` : "RUN OVER");
+
+    el.resCorrect.textContent = state.score;
+    el.resStreak.textContent = state.sessionBestStreak;
+    el.resAcc.textContent = acc + "%";
+
+    const maxDots = Math.min(state.history.length, 20);
+    el.resEmojiRow.textContent = state.history.slice(0, maxDots).map(ok => ok ? "🟩" : "🟥").join("");
+
+    el.resultModal.classList.add("open");
+    sfx.streak();
+  }
+
+  function shareResult() {
+    sfx.tap();
+    vibrate(12);
+    const scoreStr = state.mode === "daily" ? `${state.score}/10` : `${state.score} SOLVED`;
+    const gridStr = state.history.slice(0, 10).map(ok => ok ? "🟩" : "🟥").join("") || "🟩";
+    const text = `Find the Impostor™ by Usman | ${scoreStr} 🕵️‍♂️${gridStr}`;
+
+    const copyFallback = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("COPIED!");
+      } catch {
+        showToast("SHARE READY");
+      }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("COPIED!")).catch(copyFallback);
+    } else {
+      copyFallback();
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * EVENT LISTENERS
+   * -------------------------------------------------------------------------- */
+  el.btnDaily.addEventListener("click", () => startMode("daily"));
+  el.btnEndless.addEventListener("click", () => startMode("endless"));
+  el.btnBlitz.addEventListener("click", () => startMode("blitz"));
+
+  el.backBtn.addEventListener("click", () => {
+    sfx.tap();
+    vibrate(10);
+    state.active = false;
+    clearTimers();
+    updateHomeStats();
+    showScreen("home");
+  });
+
+  el.tiles.forEach((tile, idx) => {
+    tile.addEventListener("click", () => handleGuess(idx));
+  });
+
+  el.hintBtn.addEventListener("click", useHint);
+  el.nextBtn.addEventListener("click", advanceManual);
+
+  el.playAgainBtn.addEventListener("click", () => startMode(state.mode));
+  el.shareBtn.addEventListener("click", shareResult);
+  el.resHomeBtn.addEventListener("click", () => {
+    sfx.tap();
+    el.resultModal.classList.remove("open");
+    updateHomeStats();
+    showScreen("home");
+  });
+
+  function openSettings() {
+    sfx.tap();
+    vibrate(10);
+    syncToggles();
+    el.settingsModal.classList.add("open");
+  }
+
+  function closeSettings() {
+    sfx.tap();
+    el.settingsModal.classList.remove("open");
+  }
+
+  el.homeSettingsBtn.addEventListener("click", openSettings);
+  el.playSettingsBtn.addEventListener("click", openSettings);
+  el.closeSettingsBtn.addEventListener("click", closeSettings);
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) closeSettings();
+  });
+
+  function bindToggle(node, key, onChange) {
+    node.addEventListener("click", () => {
+      store.settings[key] = !store.settings[key];
+      saveStore();
+      syncToggles();
+      if (onChange) onChange();
+      sfx.tap();
+      vibrate(10);
+    });
+  }
+
+  bindToggle(el.togLight, "lightMode", applyTheme);
+  bindToggle(el.togAutoNext, "autoNext");
+  bindToggle(el.togSound, "sound");
+  bindToggle(el.togHaptics, "haptics");
+
+  /* --------------------------------------------------------------------------
+   * INIT
+   * -------------------------------------------------------------------------- */
+  applyTheme();
+  updateHomeStats();
+})();
+</script>
+</body>
+</html>
